@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Книга рецептов</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <h1>Книга рецептов</h1>
+        <p class="subtitle">Каталог блюд, ингредиенты и пошаговое приготовление</p>
+      </div>
+      <button type="button" class="btn btn-primary" id="open-create-recipe">
+        + Новый рецепт
+      </button>
+    </div>
+  </header>
+
+  <div class="container layout">
+    <aside class="sidebar" aria-label="Фильтры и статистика">
+      <h2>Фильтры</h2>
+      <form id="filter-form" class="stack">
+        <label>
+          Поиск по названию
+          <input type="search" id="filter-search" placeholder="Например, паста...">
+        </label>
+
+        <label>
+          Сложность
+          <select id="filter-difficulty">
+            <option value="">Любая</option>
+            <option value="easy">Лёгкий</option>
+            <option value="medium">Средний</option>
+            <option value="hard">Сложный</option>
+          </select>
+        </label>
+
+        <label>
+          Макс. время (мин)
+          <input type="number" id="filter-max-time" min="1" max="600" placeholder="Например, 30">
+        </label>
+
+        <div class="row">
+          <button type="submit" class="btn btn-primary grow">Применить</button>
+          <button type="button" class="btn grow" id="reset-filters">Сбросить</button>
+        </div>
+      </form>
+
+      <div class="stats-box" aria-live="polite">
+        <p>Найдено рецептов: <strong id="recipes-count">0</strong></p>
+        <p>Суммарное время: <strong id="total-time">0 мин</strong></p>
+      </div>
+    </aside>
+
+    <main>
+      <div class="tabs" role="tablist" aria-label="Быстрый выбор сложности">
+        <button type="button" class="tab" role="tab" aria-selected="true" data-difficulty="">Все</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-difficulty="easy">Лёгкие</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-difficulty="medium">Средние</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-difficulty="hard">Сложные</button>
+      </div>
+
+      <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
+      <section id="recipes-grid" class="recipes-grid" aria-label="Список рецептов"></section>
+    </main>
+  </div>
+
+  <dialog id="recipe-modal" class="modal" aria-labelledby="recipe-modal-title">
+    <form id="recipe-form" class="stack">
+      <div class="spread">
+        <h2 id="recipe-modal-title">Новый рецепт</h2>
+        <button type="button" class="icon-btn" data-close-modal aria-label="Закрыть окно">✕</button>
+      </div>
+
+      <input type="hidden" id="recipe-id">
+
+      <label>
+        Название блюда *
+        <input type="text" id="recipe-name" required maxlength="120" placeholder="Например, Сырники">
+      </label>
+
+      <div class="field-row">
+        <label>
+          Сложность *
+          <select id="recipe-difficulty" required>
+            <option value="easy">Лёгкий</option>
+            <option value="medium">Средний</option>
+            <option value="hard">Сложный</option>
+          </select>
+        </label>
+
+        <label>
+          Время (мин) *
+          <input type="number" id="recipe-time" required min="1" max="1440" placeholder="25">
+        </label>
+      </div>
+
+      <label>
+        Шаги приготовления (по строке на шаг)
+        <textarea id="recipe-steps" rows="4" placeholder="Смешайте ингредиенты&#10;Обжарьте до золотистой корочки"></textarea>
+      </label>
+
+      <p id="recipe-form-error" class="form-error" role="alert"></p>
+
+      <div class="row end">
+        <button type="button" class="btn" data-close-modal>Отмена</button>
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="ingredient-modal" class="modal" aria-labelledby="ingredient-modal-title">
+    <form id="ingredient-form" class="stack">
+      <div class="spread">
+        <div>
+          <h2 id="ingredient-modal-title">Добавить ингредиент</h2>
+          <p id="ingredient-recipe-label" class="subtitle"></p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal aria-label="Закрыть окно">✕</button>
+      </div>
+
+      <input type="hidden" id="ingredient-recipe-id">
+
+      <label>
+        Название *
+        <input type="text" id="ingredient-name" required maxlength="80" placeholder="Например, Творог">
+      </label>
+
+      <div class="field-row">
+        <label>
+          Количество *
+          <input type="number" id="ingredient-quantity" required min="0.1" step="any" placeholder="200">
+        </label>
+
+        <label>
+          Единица измерения *
+          <input type="text" id="ingredient-unit" required list="unit-suggestions" placeholder="г">
+          <datalist id="unit-suggestions">
+            <option value="г"></option>
+            <option value="кг"></option>
+            <option value="мл"></option>
+            <option value="л"></option>
+            <option value="шт"></option>
+            <option value="ст. л."></option>
+            <option value="ч. л."></option>
+          </datalist>
+        </label>
+      </div>
+
+      <p id="ingredient-form-error" class="form-error" role="alert"></p>
+
+      <div class="row end">
+        <button type="button" class="btn" data-close-modal>Отмена</button>
+        <button type="submit" class="btn btn-primary">Добавить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
